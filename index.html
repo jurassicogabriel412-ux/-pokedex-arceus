@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex Leyendas Arceus</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:15px}
+h1{text-align:center}
+#search{width:100%;padding:10px;margin-bottom:10px}
+#stats{font-weight:bold;margin-bottom:10px}
+.card{display:flex;align-items:center;background:white;margin:6px 0;padding:8px;border-radius:10px}
+.card img{width:72px;height:72px}
+.info{flex:1;margin-left:10px}
+.status{font-size:24px}
+</style>
+</head>
+<body>
+
+<h1>Pokédex Leyendas Arceus</h1>
+
+<div id="stats">Cargando...</div>
+
+<input id="search" type="text" placeholder="Buscar Pokémon">
+
+<div id="list"></div>
+
+<script>
+const captured = JSON.parse(localStorage.getItem("captured") || "{}");
+
+const pokemon = [
+{id:1,name:"Rowlet"},
+{id:2,name:"Dartrix"},
+{id:3,name:"Decidueye"},
+{id:4,name:"Cyndaquil"},
+{id:5,name:"Quilava"},
+{id:6,name:"Typhlosion"},
+{id:7,name:"Oshawott"},
+{id:8,name:"Dewott"},
+{id:9,name:"Samurott"},
+{id:10,name:"Bidoof"}
+];
+
+function render(){
+ const list=document.getElementById("list");
+ const search=document.getElementById("search").value.toLowerCase();
+
+ list.innerHTML="";
+
+ pokemon.filter(p=>p.name.toLowerCase().includes(search)).forEach(p=>{
+   const div=document.createElement("div");
+   div.className="card";
+
+   div.innerHTML=`
+   <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png">
+   <div class="info">
+   <b>#${p.id} ${p.name}</b>
+   </div>
+   <div class="status">${captured[p.id]?"✅":"⬜"}</div>
+   `;
+
+   div.onclick=()=>{
+      captured[p.id]=!captured[p.id];
+      localStorage.setItem("captured",JSON.stringify(captured));
+      render();
+   };
+
+   list.appendChild(div);
+ });
+
+ const total=pokemon.length;
+ const done=Object.values(captured).filter(v=>v).length;
+ document.getElementById("stats").textContent=
+ `Capturados: ${done}/${total}`;
+}
+
+document.getElementById("search").addEventListener("input",render);
+
+render();
+</script>
+
+</body>
+</html>
